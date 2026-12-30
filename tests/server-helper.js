@@ -17,40 +17,62 @@ const getFreePort = () =>
   });
 
 // Starts the real server with a throwaway database, so server/data.db is never touched.
-export async function startServer() {
+// env and nodeArgs let the release gate change the time zone or freeze the clock.
+export async function startServer({env = {}, nodeArgs = []} = {}) {
   const tempDir = mkdtempSync(join(tmpdir(), 'booking-app-test-'));
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, ['server/index.js'], {
-    cwd: projectRoot,
-    env: {...process.env, PORT: String(port), DB_PATH: join(tempDir, 'test.db')},
-    stdio: 'ignore',
-  });
+  let child;
 
   const api = async (path, options = {}) => {
     const response = await fetch(`${baseUrl}${path}`, {headers: {'content-type': 'application/json'}, ...options});
     return {status: response.status, body: await response.json()};
   };
 
-  const deadline = Date.now() + 5000;
-  while (Date.now() < deadline) {
-    try {
-      await api('/api/health');
-      break;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+  const launch = async () => {
+    child = spawn(process.execPath, [...nodeArgs, 'server/index.js'], {
+      cwd: projectRoot,
+      env: {...process.env, ...env, PORT: String(port), DB_PATH: join(tempDir, 'test.db')},
+      stdio: 'ignore',
+    });
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      try {
+        await api('/api/health');
+        return;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
     }
-  }
+    throw new Error('Server did not start within 10 seconds');
+  };
+
+  const isRunning = () => child.exitCode === null && child.signalCode === null;
+
+  const kill = async () => {
+    if (!isRunning()) return;
+    await new Promise((resolve) => {
+      child.once('exit', resolve);
+      child.kill('SIGKILL');
+    });
+  };
+
+  // Hard-kills the server and starts it again on the same database file.
+  const restart = async () => {
+    await kill();
+    await launch();
+  };
 
   const stop = async () => {
-    if (child.exitCode === null) {
-      await new Promise((resolve) => {
-        child.once('exit', resolve);
-        child.kill();
-      });
-    }
+    await kill();
     rmSync(tempDir, {recursive: true, force: true});
   };
 
-  return {api, stop};
+  try {
+    await launch();
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+  return {api, baseUrl, port, isRunning, restart, stop};
 }
