@@ -73,8 +73,17 @@ const serveFrontend = (request, response, pathname) => {
   return response.end('Not found');
 };
 
-createServer(async (request, response) => {
-  const url = new URL(request.url, 'http://localhost');
+const parseUrl = (rawUrl) => {
+  try {
+    return new URL(rawUrl, 'http://localhost');
+  } catch {
+    return null;
+  }
+};
+
+const handle = async (request, response) => {
+  const url = parseUrl(request.url);
+  if (!url) return send(response, 400, {error: 'Địa chỉ không hợp lệ'});
   if (request.method === 'GET' && url.pathname === '/api/health') {
     return send(response, 200, {ok: true});
   }
@@ -298,4 +307,16 @@ createServer(async (request, response) => {
     }
   }
   return send(response, 404, {error: 'Không tìm thấy'});
+};
+
+// One failed request must never take the server down for everyone else.
+createServer(async (request, response) => {
+  try {
+    await handle(request, response);
+  } catch (error) {
+    if (request.destroyed && !request.complete) return;
+    console.error(error);
+    if (response.headersSent) return response.destroy();
+    send(response, 500, {error: 'Máy chủ gặp lỗi, vui lòng thử lại'});
+  }
 }).listen(port, () => console.log(`App listening on port ${port}`));
