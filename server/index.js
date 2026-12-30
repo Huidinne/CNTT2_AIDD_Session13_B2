@@ -22,6 +22,9 @@ const MAX_BODY_BYTES = 64 * 1024;
 // Past this point the server stops reading and closes the connection.
 const MAX_DISCARDED_BYTES = 1024 * 1024;
 
+const MAX_TITLE_LENGTH = 200;
+const MAX_OWNER_LENGTH = 100;
+
 class BodyTooLargeError extends Error {}
 
 const MIME_TYPES = {
@@ -161,6 +164,12 @@ const handle = async (request, response) => {
     const room = isRoomId && db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId));
     if (!room || !isFilled(owner) || !isFilled(title) || !isValidDate || !isValidTimeRange(startTime, endTime)) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+    }
+    if (title.length > MAX_TITLE_LENGTH) {
+      return send(response, 400, {error: `Tiêu đề tối đa ${MAX_TITLE_LENGTH} ký tự`});
+    }
+    if (owner.length > MAX_OWNER_LENGTH) {
+      return send(response, 400, {error: `Tên người đặt tối đa ${MAX_OWNER_LENGTH} ký tự`});
     }
 
     const clashStmt = db.prepare(
