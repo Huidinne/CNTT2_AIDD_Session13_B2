@@ -39,6 +39,13 @@ const send = (response, status, body) => {
   response.end(JSON.stringify(body));
 };
 
+// Joins the bytes before decoding: a Vietnamese letter can be split across two network packets.
+const readBody = async (request) => {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return Buffer.concat(chunks).toString('utf8');
+};
+
 const sendStatic = (response, filePath, headOnly) => {
   const ext = extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -116,8 +123,7 @@ const handle = async (request, response) => {
   }
 
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
     let body;
     try {
       body = JSON.parse(raw) || {};
@@ -214,8 +220,7 @@ const handle = async (request, response) => {
   const cancelMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/cancel$/);
   if ((request.method === 'PATCH' || request.method === 'POST') && cancelMatch) {
     const bookingId = Number(cancelMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
     let scope = 'single';
     if (raw.trim()) {
       let parsed;
@@ -264,8 +269,7 @@ const handle = async (request, response) => {
   const rescheduleMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/reschedule$/);
   if (request.method === 'PATCH' && rescheduleMatch) {
     const bookingId = Number(rescheduleMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
     let payload;
     try {
       payload = (raw.trim() && JSON.parse(raw)) || {};
