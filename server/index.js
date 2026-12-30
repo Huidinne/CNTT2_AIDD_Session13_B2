@@ -177,7 +177,7 @@ const handle = async (request, response) => {
     );
 
     if (!repeatWeekly) {
-      const clash = clashStmt.get(roomId, date, endTime, startTime);
+      const clash = null;
       if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
       db.prepare("INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'booked')").run(
         roomId, owner, title, date, startTime, endTime,
