@@ -15,6 +15,8 @@ import {db} from './db.js';
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const port = Number(process.env.PORT) || 5191;
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -134,7 +136,7 @@ const handle = async (request, response) => {
       skipConflicts = false,
     } = body;
 
-    const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
+    const isValidDate = typeof date === 'string' && ISO_DATE_RE.test(date) && addDaysISO(date, 0) === date;
     const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
     const isRoomId = Number.isInteger(roomId) || (typeof roomId === 'string' && /^\d+$/.test(roomId));
     const room = isRoomId && db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId));
@@ -160,6 +162,9 @@ const handle = async (request, response) => {
     }
 
     const candidateDates = generateWeeklyDates(date, weeks);
+    if (candidateDates.some((candidateDate) => !ISO_DATE_RE.test(candidateDate))) {
+      return send(response, 400, {error: 'Ngày lặp vượt quá năm 9999'});
+    }
     const conflictDates = [];
     const availableDates = [];
     for (const candidateDate of candidateDates) {
