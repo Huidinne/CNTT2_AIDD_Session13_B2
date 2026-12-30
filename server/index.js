@@ -136,7 +136,8 @@ const handle = async (request, response) => {
 
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
     const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
-    const room = db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0);
+    const isRoomId = Number.isInteger(roomId) || (typeof roomId === 'string' && /^\d+$/.test(roomId));
+    const room = isRoomId && db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId));
     if (!room || !isFilled(owner) || !isFilled(title) || !isValidDate || !isValidTimeRange(startTime, endTime)) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
