@@ -1,0 +1,47 @@
+draft: break on purpose (hong-huy-lich), do not merge
+
+diff --git a/server/index.js b/server/index.js
+index bc1061a..e0fea59 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -280,7 +280,7 @@ const handle = async (request, response) => {
+         return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua'});
+       }
+       if (existing.status === 'booked') {
+-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
++        db.prepare("DELETE FROM bookings WHERE id = ?").run(bookingId);
+         cancelledIds = [bookingId];
+       }
+     }
+
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+ĐẠT    2. Dữ liệu quá lớn bị từ chối  (5/5)
+TRƯỢT  3. Không phụ thuộc múi giờ máy chủ  (0/4)
+         ✗ 3 máy chủ đặt ở Asia/Ho_Chi_Minh cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, cancelUpcoming: 200, cancelYesterday: 409, moveStarted: 4
+         ✗ 3 máy chủ đặt ở UTC cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, cancelUpcoming: 200, cancelYesterday: 409, moveStarted: 4
+         ✗ 3 máy chủ đặt ở America/Los_Angeles cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, cancelUpcoming: 200, cancelYesterday: 409, moveStarted: 4
+         ✗ 3 máy chủ đặt ở Pacific/Kiritimati cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, cancelUpcoming: 200, cancelYesterday: 409, moveStarted: 4
+TRƯỢT  4. Hủy hoặc sửa không mất dữ liệu  (4/5)
+         ✗ 4.1 hủy lịch chỉ đổi trạng thái, khởi động lại vẫn còn
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines [ { date: '2027-03-15', endTime: '10:00', id: 1, ... }, - { - date: '2030-05-06
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+TRƯỢT  7. Bộ test sẵn có vẫn xanh  (24/27)
+         ✗ cancels a booking by status and frees the slot for re-booking
+             The expression evaluated to a falsy value: assert.ok(cancelledRecord)
+         ✗ (1) allows cancelling a booking that starts in the future
+             Expected values to be strictly equal: 404 !== 409
+         ✗ rejects rescheduling a cancelled booking with 409 and keeps original times
+             Expected values to be strictly equal: 404 !== 409
+         ✗ Booking API
+             3 subtests failed
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+
+KẾT LUẬN: CHƯA CHO LÊN
+exit code: 1

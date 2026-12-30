@@ -1,0 +1,15 @@
+
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+ĐẠT    2. Dữ liệu quá lớn bị từ chối  (5/5)
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+
+KẾT LUẬN: CHO LÊN
+exit code: 0
+data.db thật giữ nguyên: c705c4a5293abc2809b339c3de5617a255163189d22bf4dccbf485d7cdb6b09c *server/data.db

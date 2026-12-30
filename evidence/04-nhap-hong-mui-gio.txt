@@ -1,0 +1,35 @@
+draft: break on purpose (hong-mui-gio), do not merge
+
+diff --git a/src/date.js b/src/date.js
+index c315cf2..6f541af 100644
+--- a/src/date.js
++++ b/src/date.js
+@@ -23,7 +23,7 @@ const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+ const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+ 
+ export function getCurrentLocalDateTime(now = new Date()) {
+-  const vietnamNow = new Date(now.getTime() + VIETNAM_OFFSET_MS);
++  const vietnamNow = new Date(now.getTime() - now.getTimezoneOffset() * 60 * 1000);
+   const year = vietnamNow.getUTCFullYear();
+   const month = String(vietnamNow.getUTCMonth() + 1).padStart(2, '0');
+   const day = String(vietnamNow.getUTCDate()).padStart(2, '0');
+
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+ĐẠT    2. Dữ liệu quá lớn bị từ chối  (5/5)
+TRƯỢT  3. Không phụ thuộc múi giờ máy chủ  (1/4)
+         ✗ 3 máy chủ đặt ở UTC cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected { + cancelStarted: 200, - cancelStarted: 409, cancelUpcoming: 200, + cancelYesterday: 200, + move
+         ✗ 3 máy chủ đặt ở America/Los_Angeles cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected { + cancelStarted: 200, - cancelStarted: 409, cancelUpcoming: 200, + cancelYesterday: 200, + move
+         ✗ 3 máy chủ đặt ở Pacific/Kiritimati cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, + cancelUpcoming: 409, - cancelUpcoming: 200, cancelYeste
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+
+KẾT LUẬN: CHƯA CHO LÊN
+exit code: 1

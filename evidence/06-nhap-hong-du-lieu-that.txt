@@ -1,0 +1,61 @@
+draft: break on purpose (hong-du-lieu-that), do not merge
+
+diff --git a/server/db.js b/server/db.js
+index 3d812b0..c10141a 100644
+--- a/server/db.js
++++ b/server/db.js
+@@ -1,7 +1,7 @@
+ import {DatabaseSync} from 'node:sqlite';
+ import {fileURLToPath} from 'node:url';
+ 
+-const dbPath = process.env.DB_PATH || fileURLToPath(new URL('./data.db', import.meta.url));
++const dbPath = fileURLToPath(new URL('./data.db', import.meta.url));
+ export const db = new DatabaseSync(dbPath);
+ 
+ db.exec(`
+
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (3/5)
+         ✗ 2.1 gói tin 200 KB bị trả 413 ở cả ba đường ghi
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines [ { date: '2027-03-15', endTime: '10:00', id: 1, ... }, + { + date: '2030-05-06
+         ✗ 2.5 tiêu đề 200 ký tự và tên 100 ký tự vẫn đặt được
+             không tạo được lịch để kiểm 409 !== 201
+TRƯỢT  3. Không phụ thuộc múi giờ máy chủ  (0/4)
+         ✗ 3 máy chủ đặt ở Asia/Ho_Chi_Minh cho cùng kết quả theo giờ Việt Nam
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { cancelStarted: 409, cancelUpcoming: 200, cancelYesterday: 409, moveStarted: 4
+         ✗ 3 máy chủ đặt ở UTC cho cùng kết quả theo giờ Việt Nam
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 3 máy chủ đặt ở America/Los_Angeles cho cùng kết quả theo giờ Việt Nam
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 3 máy chủ đặt ở Pacific/Kiritimati cho cùng kết quả theo giờ Việt Nam
+             không tạo được lịch để kiểm 409 !== 201
+TRƯỢT  4. Hủy hoặc sửa không mất dữ liệu  (0/5)
+         ✗ 4.1 hủy lịch chỉ đổi trạng thái, khởi động lại vẫn còn
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 4.2 đổi giờ chỉ đổi hai ô giờ, khởi động lại vẫn còn
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 4.3 đổi giờ bị từ chối thì lịch cũ còn nguyên
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 4.4 hủy các buổi còn lại không đụng buổi trước và chuỗi khác
+             không tạo được lịch để kiểm 409 !== 201
+         ✗ 4.5 chữ tiếng Việt bị cắt giữa hai gói mạng vẫn lưu đúng
+             The input did not match the regular expression /^HTTP\/1\.1 201 /. Input: 'HTTP/1.1 409 Conflict\r\n' + 'content-type: application/json; charset=utf-8\r\n' + 'D
+TRƯỢT  5. Không đặt trùng phòng  (0/1)
+         ✗ 5 hai mươi người cùng đặt một giờ thì đúng một người được
+             Expected values to be strictly deep-equal: + actual - expected ... Skipped lines [ 201, 409, 409, 409, ... 409, + 500 - 409 ]
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+TRƯỢT  7. Bộ test sẵn có vẫn xanh  (24/27)
+         ✗ rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+             Expected values to be strictly equal: 500 !== 201
+         ✗ handles weekly recurring bookings, validation, and partial conflicts
+             Expected values to be strictly equal: 500 !== 201
+         ✗ cancels a booking by status and frees the slot for re-booking
+             Expected values to be strictly equal: 500 !== 201
+         ✗ Booking API
+             3 subtests failed
+TRƯỢT  8. Dữ liệu thật server/data.db không bị đụng
+
+KẾT LUẬN: CHƯA CHO LÊN
+exit code: 1

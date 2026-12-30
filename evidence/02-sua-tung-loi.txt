@@ -1,0 +1,122 @@
+
+##### Sau khi sửa lỗi 1: fix: keep server alive when a request fails or its URL is malformed
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+TRƯỢT  1. Máy chủ không tắt vì dữ liệu hỏng  (5/9)
+         ✗ 1.3 mã phòng sai kiểu [1] bị trả 400
+             Expected values to be strictly equal: 500 !== 400
+         ✗ 1.3 mã phòng sai kiểu "0x1" bị trả 400
+             Expected values to be strictly equal: 500 !== 400
+         ✗ 1.3 mã phòng sai kiểu true bị trả 400
+             Expected values to be strictly equal: 201 !== 400
+         ✗ 1.4 lặp tuần vượt năm 9999 bị trả 400, không lưu ngày méo
+             Expected values to be strictly equal: 201 !== 400
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (1/5)
+         ✗ 2.1 gói tin 200 KB bị trả 413 ở cả ba đường ghi
+             /api/bookings 201 !== 413
+         ✗ 2.2 gói tin lớn không khai báo độ dài cũng bị trả 413
+             Expected values to be strictly equal: 400 !== 413
+         ✗ 2.3 gửi mãi không dừng thì máy chủ tự cắt trước 30 MB
+             máy chủ vẫn nhận sau 30 MB
+         ✗ 2.4 tiêu đề trên 200 hoặc tên trên 100 ký tự bị trả 400
+             tiêu đề 201 ký tự 201 !== 400
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+TRƯỢT  4. Hủy hoặc sửa không mất dữ liệu  (4/5)
+         ✗ 4.5 chữ tiếng Việt bị cắt giữa hai gói mạng vẫn lưu đúng
+             Expected values to be strictly equal: + actual - expected + 'H���p đội Thiết kế' - 'Họp đội Thiết kế'
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHƯA CHO LÊN
+
+##### Sau khi sửa lỗi 2: fix: reject room ids that are not a whole number
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+TRƯỢT  1. Máy chủ không tắt vì dữ liệu hỏng  (8/9)
+         ✗ 1.4 lặp tuần vượt năm 9999 bị trả 400, không lưu ngày méo
+             Expected values to be strictly equal: 201 !== 400
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (1/5)
+         ✗ 2.1 gói tin 200 KB bị trả 413 ở cả ba đường ghi
+             /api/bookings 201 !== 413
+         ✗ 2.2 gói tin lớn không khai báo độ dài cũng bị trả 413
+             Expected values to be strictly equal: 400 !== 413
+         ✗ 2.3 gửi mãi không dừng thì máy chủ tự cắt trước 30 MB
+             máy chủ vẫn nhận sau 30 MB
+         ✗ 2.4 tiêu đề trên 200 hoặc tên trên 100 ký tự bị trả 400
+             tiêu đề 201 ký tự 201 !== 400
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+TRƯỢT  4. Hủy hoặc sửa không mất dữ liệu  (4/5)
+         ✗ 4.5 chữ tiếng Việt bị cắt giữa hai gói mạng vẫn lưu đúng
+             Expected values to be strictly equal: + actual - expected + 'H���p đội Thiết kế' - 'Họp đội Thiết kế'
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHƯA CHO LÊN
+
+##### Sau khi sửa lỗi 3: fix: reject weekly series that run past year 9999
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (1/5)
+         ✗ 2.1 gói tin 200 KB bị trả 413 ở cả ba đường ghi
+             /api/bookings 201 !== 413
+         ✗ 2.2 gói tin lớn không khai báo độ dài cũng bị trả 413
+             Expected values to be strictly equal: 400 !== 413
+         ✗ 2.3 gửi mãi không dừng thì máy chủ tự cắt trước 30 MB
+             máy chủ vẫn nhận sau 30 MB
+         ✗ 2.4 tiêu đề trên 200 hoặc tên trên 100 ký tự bị trả 400
+             tiêu đề 201 ký tự 201 !== 400
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+TRƯỢT  4. Hủy hoặc sửa không mất dữ liệu  (4/5)
+         ✗ 4.5 chữ tiếng Việt bị cắt giữa hai gói mạng vẫn lưu đúng
+             Expected values to be strictly equal: + actual - expected + 'H���p đội Thiết kế' - 'Họp đội Thiết kế'
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHƯA CHO LÊN
+
+##### Sau khi sửa lỗi 4: fix: decode request body once so split Vietnamese letters survive
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (1/5)
+         ✗ 2.1 gói tin 200 KB bị trả 413 ở cả ba đường ghi
+             /api/bookings 201 !== 413
+         ✗ 2.2 gói tin lớn không khai báo độ dài cũng bị trả 413
+             Expected values to be strictly equal: 400 !== 413
+         ✗ 2.3 gửi mãi không dừng thì máy chủ tự cắt trước 30 MB
+             máy chủ vẫn nhận sau 30 MB
+         ✗ 2.4 tiêu đề trên 200 hoặc tên trên 100 ký tự bị trả 400
+             tiêu đề 201 ký tự 201 !== 400
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHƯA CHO LÊN
+
+##### Sau khi sửa lỗi 5: fix: answer 413 to request bodies over 64 KB
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+TRƯỢT  2. Dữ liệu quá lớn bị từ chối  (4/5)
+         ✗ 2.4 tiêu đề trên 200 hoặc tên trên 100 ký tự bị trả 400
+             tiêu đề 201 ký tự 201 !== 400
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHƯA CHO LÊN
+
+##### Sau khi sửa lỗi 6: fix: limit booking title to 200 and owner to 100 characters
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+ĐẠT    2. Dữ liệu quá lớn bị từ chối  (5/5)
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+ĐẠT    5. Không đặt trùng phòng  (1/1)
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+ĐẠT    7. Bộ test sẵn có vẫn xanh  (27/27)
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+KẾT LUẬN: CHO LÊN

@@ -1,0 +1,35 @@
+draft: break on purpose (hong-trung-phong), do not merge
+
+diff --git a/server/index.js b/server/index.js
+index bc1061a..5426413 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -177,7 +177,7 @@ const handle = async (request, response) => {
+     );
+ 
+     if (!repeatWeekly) {
+-      const clash = clashStmt.get(roomId, date, endTime, startTime);
++      const clash = null;
+       if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
+       db.prepare("INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'booked')").run(
+         roomId, owner, title, date, startTime, endTime,
+
+CỔNG KIỂM TRƯỚC KHI ĐƯA WEB LÊN MẠNG
+
+ĐẠT    1. Máy chủ không tắt vì dữ liệu hỏng  (9/9)
+ĐẠT    2. Dữ liệu quá lớn bị từ chối  (5/5)
+ĐẠT    3. Không phụ thuộc múi giờ máy chủ  (4/4)
+ĐẠT    4. Hủy hoặc sửa không mất dữ liệu  (5/5)
+TRƯỢT  5. Không đặt trùng phòng  (0/1)
+         ✗ 5 hai mươi người cùng đặt một giờ thì đúng một người được
+             Expected values to be strictly deep-equal: + actual - expected [ 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201, + 201,
+ĐẠT    6. Web đóng gói và mở được  (2/2)
+TRƯỢT  7. Bộ test sẵn có vẫn xanh  (26/27)
+         ✗ rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+             Expected values to be strictly equal: 201 !== 409
+         ✗ Booking API
+             1 subtest failed
+ĐẠT    8. Dữ liệu thật server/data.db không bị đụng
+
+KẾT LUẬN: CHƯA CHO LÊN
+exit code: 1
