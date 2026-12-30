@@ -17,6 +17,13 @@ const port = Number(process.env.PORT) || 5191;
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+const MAX_BODY_BYTES = 64 * 1024;
+// Slightly oversized bodies are read to the end and thrown away, so the sender gets to see the 413.
+// Past this point the server stops reading and closes the connection.
+const MAX_DISCARDED_BYTES = 1024 * 1024;
+
+class BodyTooLargeError extends Error {}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -42,7 +49,13 @@ const send = (response, status, body) => {
 // Joins the bytes before decoding: a Vietnamese letter can be split across two network packets.
 const readBody = async (request) => {
   const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
+  let size = 0;
+  for await (const chunk of request.iterator({destroyOnReturn: false})) {
+    size += chunk.length;
+    if (size <= MAX_BODY_BYTES) chunks.push(chunk);
+    else if (size > MAX_DISCARDED_BYTES) break;
+  }
+  if (size > MAX_BODY_BYTES) throw new BodyTooLargeError();
   return Buffer.concat(chunks).toString('utf8');
 };
 
@@ -324,6 +337,10 @@ createServer(async (request, response) => {
   try {
     await handle(request, response);
   } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      response.setHeader('connection', 'close');
+      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn'});
+    }
     if (request.destroyed && !request.complete) return;
     console.error(error);
     if (response.headersSent) return response.destroy();
