@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 
-const dbPath = process.env.DB_PATH || fileURLToPath(new URL('./data.db', import.meta.url));
+const dbPath = fileURLToPath(new URL('./data.db', import.meta.url));
 export const db = new DatabaseSync(dbPath);
 
 db.exec(`
